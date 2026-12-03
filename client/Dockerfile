@@ -15,7 +15,8 @@ RUN npm run build
 # Stage 2: Serve the production build with Nginx
 FROM nginx:stable-alpine AS production
 
-ENV NGINX_ENVSUBST_FILTER=^BACKEND_URL$
+ENV NGINX_ENVSUBST_FILTER=^(BACKEND_URL|PORT)$
+ENV PORT=80
 
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
