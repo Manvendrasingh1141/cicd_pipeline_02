@@ -129,3 +129,43 @@ jobs:
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/taskflow-frontend:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/taskflow-frontend:sha-${{ github.sha }}
+
+      # ==================================
+      # DEPLOY BACKEND TO RENDER
+      # ==================================
+
+      - name: Deploy backend to Render
+        if: github.event_name == 'push'
+        env:
+          RENDER_HOOK: ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK_URL }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        run: |
+          if [ -z "$RENDER_HOOK" ]; then
+            echo "Backend Render deploy hook is missing"
+            exit 1
+          fi
+
+          curl --fail --silent --show-error --get \
+            --data-urlencode \
+            "imgURL=docker.io/${DOCKERHUB_USERNAME}/taskflow-backend:sha-${GITHUB_SHA}" \
+            "$RENDER_HOOK"
+
+      # ==================================
+      # DEPLOY FRONTEND TO RENDER
+      # ==================================
+
+      - name: Deploy frontend to Render
+        if: github.event_name == 'push'
+        env:
+          RENDER_HOOK: ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK_URL }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        run: |
+          if [ -z "$RENDER_HOOK" ]; then
+            echo "Frontend Render deploy hook is missing"
+            exit 1
+          fi
+
+          curl --fail --silent --show-error --get \
+            --data-urlencode \
+            "imgURL=docker.io/${DOCKERHUB_USERNAME}/taskflow-frontend:sha-${GITHUB_SHA}" \
+            "$RENDER_HOOK"
